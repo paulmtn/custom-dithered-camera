@@ -14,14 +14,21 @@ lib.invert.argtypes = [
 lib.invert.restype = None # function returns void
 
 lib.grayscale_dither.argtypes = [
-        np.ctypeslib.ndpointer(np.uint8, flags="C_CONTIGUOUS"), # np array of bytes but a pointer to the first element
+        np.ctypeslib.ndpointer(np.uint8, flags="C_CONTIGUOUS"),
         ctypes.c_int,
         ctypes.c_int,
         ctypes.c_int,
-] # tells what the invert function expects so it converts and type checks
-lib.grayscale_dither.restype = None # function returns void
+]
+lib.grayscale_dither.restype = None
 
-
+lib.bayernxn_dither.argtypes = [
+        np.ctypeslib.ndpointer(np.uint8, flags="C_CONTIGUOUS"),
+        ctypes.c_int,
+        ctypes.c_int,
+        ctypes.c_int,
+        ctypes.c_int,
+]
+lib.bayernxn_dither.restype = None
 
 
 cam = cv2.VideoCapture(0) # opens first camera
@@ -34,7 +41,7 @@ while True:
         break
     img = cv2.resize(frame, (320, 240))
 
-    lib.grayscale_dither(img, *img.shape) # * unpacks the tuple
+    lib.bayernxn_dither(img, *img.shape, 8) # * unpacks the tuple
 
     cv2.imshow("camera", img)
     if cv2.waitKey(1) & 0xFF == ord("q"): # always waits 1 ms & keep 8 lowest bits
